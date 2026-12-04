@@ -11,8 +11,8 @@ from jose import JWTError, jwt
 from auth import ALGORITHM, SECRET_KEY
 from pydantic import BaseModel, Field, model_validator  # Импорт базового класса для создания моделей данных с валидацией
 import requests  # Импорт библиотеки для HTTP-запросов
-from ml.ai_analyzer import analyze_task_with_commands, YandexRateLimitError, \
-    YandexAPIError  # Импорт функций анализа задач и исключений AI-сервиса
+from ml.ai_analyzer import analyze_task_with_commands, AIProviderRateLimitError, \
+    AIProviderError  # Импорт функций анализа задач и исключений AI-сервиса
 from db import get_db
 from database import lock_managed_employees, override_task_analysis, require_employee_access
 from database import User, Task, TaskStatus, Tag, TaskTag, \
@@ -157,7 +157,7 @@ def chat_with_ai(  # Определение функции обработки з
                 available_statuses=statuses,
                 available_tags=tags,
             )
-    except YandexRateLimitError as e:  # Обработка исключения превышения лимита запросов к Yandex API
+    except AIProviderRateLimitError:
         # Специальная обработка ошибки rate limit - пробрасываем HTTP 429
         # Это позволит тестам фиксировать ошибку
         raise HTTPException(  # Выброс HTTP-исключения с кодом 429 (Too Many Requests)
@@ -165,8 +165,7 @@ def chat_with_ai(  # Определение функции обработки з
             detail="Слишком много запросов к AI. Пожалуйста, подождите несколько секунд и попробуйте снова."
             # Сообщение об ошибке для пользователя
         )
-    except YandexAPIError as e:  # Обработка других ошибок Yandex Cloud API
-        # Обработка других ошибок Yandex Cloud API
+    except AIProviderError:
         raise HTTPException(  # Выброс HTTP-исключения с кодом 503 (Service Unavailable)
             status_code=503,  # Установка HTTP-кода статуса 503
             detail="Сервис оценки задач временно недоступен"  # Сообщение об ошибке с деталями исключения

@@ -1,4 +1,4 @@
-import TaskAnalysisPreview, { assessTaskBatch, taskAnalysisPayload } from "../components/TaskAnalysisPreview.jsx";
+import TaskAnalysisPreview, { assessTaskBatch, taskAnalysisPayload, TaskScoreBreakdown } from "../components/TaskAnalysisPreview.jsx";
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -1357,6 +1357,7 @@ const ManagerPage = () => {
                                           {task.ai_analysis_metadata.explanation}
                                         </p>
                                       )}
+                                      <TaskScoreBreakdown analysis={task.ai_analysis_metadata} />
                                     </div>
                                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
                                       <button
