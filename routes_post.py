@@ -6,7 +6,7 @@ from passlib.context import CryptContext
 from datetime import datetime
 import logging
 import re
-from ml.ai_analyzer import analyze_task, YandexRateLimitError, YandexAPIError
+from ml.ai_analyzer import analyze_task, AIProviderRateLimitError, AIProviderError
 
 from db import get_db
 from database import require_employee_access, restrict_user_ids

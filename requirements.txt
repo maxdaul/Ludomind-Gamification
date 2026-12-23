@@ -14,6 +14,7 @@ pytest-asyncio
 pytest-html
 pytest-metadata
 httpx
+gigachat==0.2.4
 uvicorn[standard]>=0.30.0
 gunicorn>=21.0.0
 # ML runtime libraries listed in the technical specification

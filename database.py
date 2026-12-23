@@ -259,12 +259,12 @@ def adjust_task_score(db, task, delta):
 
 def analyze_for_api(title, description):
     from fastapi import HTTPException
-    from ml.ai_analyzer import analyze_task, YandexAPIError, YandexRateLimitError
+    from ml.ai_analyzer import analyze_task, AIProviderError, AIProviderRateLimitError
     try:
         result = analyze_task(title, description or "")
-    except YandexRateLimitError:
+    except AIProviderRateLimitError:
         raise HTTPException(429, "Слишком много запросов к ИИ. Повторите позже.") from None
-    except YandexAPIError:
+    except AIProviderError:
         raise HTTPException(503, "Сервис оценки задач временно недоступен") from None
     if result.get("estimated_points") is None or result.get("is_meaningless"):
         raise HTTPException(400, "Уточните название и описание задачи")

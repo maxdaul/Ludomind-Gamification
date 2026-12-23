@@ -347,12 +347,12 @@ def test_chat_regular_user_cannot_assign_to_others(client, registered_user):
 
 def test_chat_rate_limit_error(client, registered_user, sample_task_status):
     """
-    Тест обработки ошибки rate limit от YandexGPT.
+    Тест обработки ошибки rate limit от GigaChat.
     Проверяет что при ошибке "Too many requests" (429) API возвращает корректный HTTP 429 статус,
     и тест фиксирует эту ошибку как неудачный.
     """
     # Импортируем исключение для rate limit
-    from ml.ai_analyzer import YandexRateLimitError
+    from ml.ai_analyzer import AIProviderRateLimitError
     
     # Заголовок с токеном авторизации
     headers = {"Authorization": f"Bearer {registered_user['token']}"}
@@ -360,7 +360,7 @@ def test_chat_rate_limit_error(client, registered_user, sample_task_status):
     # Мокаем analyze_task_with_commands чтобы он выбрасывал ошибку rate limit
     with patch("routes_chat.analyze_task_with_commands") as mock_cmd:
         # Имитируем ошибку rate limit после исчерпания всех retry
-        mock_cmd.side_effect = YandexRateLimitError("YandexGPT rate limit exceeded after 3 attempts")
+        mock_cmd.side_effect = AIProviderRateLimitError("GigaChat rate limit exceeded after 3 attempts")
 
         # Отправляем запрос к чат API
         response = client.post("/chat", json={
@@ -376,11 +376,11 @@ def test_chat_rate_limit_error(client, registered_user, sample_task_status):
 
 def test_chat_yandex_api_error(client, registered_user, sample_task_status):
     """
-    Тест обработки других ошибок YandexGPT.
+    Тест обработки других ошибок GigaChat.
     Проверяет что при других ошибках API (не rate limit) возвращается HTTP 503.
     """
     # Импортируем исключение для ошибок API
-    from ml.ai_analyzer import YandexAPIError
+    from ml.ai_analyzer import AIProviderError
     
     # Заголовок с токеном авторизации
     headers = {"Authorization": f"Bearer {registered_user['token']}"}
@@ -388,7 +388,7 @@ def test_chat_yandex_api_error(client, registered_user, sample_task_status):
     # Мокаем analyze_task_with_commands чтобы он выбрасывал ошибку API
     with patch("routes_chat.analyze_task_with_commands") as mock_cmd:
         # Имитируем ошибку API
-        mock_cmd.side_effect = YandexAPIError("YandexGPT error 500 after 3 attempts")
+        mock_cmd.side_effect = AIProviderError("GigaChat error 500 after 3 attempts")
 
         # Отправляем запрос к чат API
         response = client.post("/chat", json={

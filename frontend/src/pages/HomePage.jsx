@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApi } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { TaskScoreBreakdown } from '../components/TaskAnalysisPreview.jsx';
 
 const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
 
@@ -1315,6 +1316,7 @@ const HomePage = () => {
                               {selectedTask.ai_analysis_metadata.explanation}
                             </p>
                           )}
+                          <TaskScoreBreakdown analysis={selectedTask.ai_analysis_metadata} />
                           <div>
                             <p className="font-semibold mb-1">Описание задачи:</p>
                             <p className="font-normal whitespace-pre-wrap text-gray-700 dark:text-gray-200">

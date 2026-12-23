@@ -35,6 +35,32 @@ export async function assessTaskBatch(api, tasks) {
   return assessed;
 }
 
+export function TaskScoreBreakdown({ analysis }) {
+  const breakdown = analysis?.score_breakdown;
+  const criteria = analysis?.scoring_criteria;
+  if (!breakdown || !criteria) return null;
+
+  const calculatedPoints = analysis.model_estimated_points ?? analysis.estimated_points;
+
+  return (
+    <details className="text-sm">
+      <summary className="cursor-pointer">Расчёт сложности ({calculatedPoints})</summary>
+      <dl className="mt-1 grid max-w-sm grid-cols-[1fr_auto] gap-x-3">
+        <dt>Трудозатраты ({criteria.active_minutes} мин)</dt>
+        <dd>{breakdown.time}</dd>
+        <dt>Этапы ({criteria.stage_count})</dt>
+        <dd>{breakdown.stages}</dd>
+        <dt>Новизна для исполнителя</dt>
+        <dd>{breakdown.novelty}</dd>
+        <dt>Внешние зависимости ({criteria.dependency_count})</dt>
+        <dd>{breakdown.dependencies}</dd>
+        <dt>Последствия ошибки</dt>
+        <dd>{breakdown.risk}</dd>
+      </dl>
+    </details>
+  );
+}
+
 export default function TaskAnalysisPreview({ task, api, id, onUpdate }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -68,6 +94,7 @@ export default function TaskAnalysisPreview({ task, api, id, onUpdate }) {
       {assessment && (
         <div className="space-y-1" aria-live="polite">
           <p>{assessment.analysis.explanation}</p>
+          <TaskScoreBreakdown analysis={assessment.analysis} />
           {assessment.analysis.model_used !== 'disabled' && (
             <p>Уверенность модели: {Math.round(assessment.analysis.confidence * 100)}%</p>
           )}
